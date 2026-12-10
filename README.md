@@ -28,16 +28,21 @@ API RESTful desenvolvida em Node.js com Express, Sequelize e MySQL para gerencia
    npm install
    ```
 
-3. Configure as variáveis de ambiente criando um arquivo `.env` na raiz do projeto:
+3. Configure as variáveis de ambiente copiando o arquivo `.env.example` para `.env` na raiz do projeto e ajustando os valores conforme seu ambiente:
+   ```bash
+   cp .env.example .env
+   ```
+   Exemplo de variáveis em `.env`:
    ```env
    PORT=3000
+   CORS_ORIGIN=*
    DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_USER=root
-   DB_PASS=sua_senha
+   DB_PASS=sua_senha_aqui
    DB_NAME=digital_store
    DB_DIALECT=mysql
-   JWT_SECRET=sua_chave_secreta
+   JWT_SECRET=sua_chave_secreta_jwt_aqui
    ```
 
 4. Inicie o servidor:

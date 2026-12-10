@@ -45,7 +45,14 @@ API RESTful desenvolvida em Node.js com Express, Sequelize e MySQL para gerencia
    JWT_SECRET=sua_chave_secreta_jwt_aqui
    ```
 
-4. Inicie o servidor:
+4. *(Opcional)* Popule o banco de dados com dados iniciais (usuário admin de teste, categorias e produtos):
+   ```bash
+   npm run seed
+   ```
+   > O script é idempotente: executá-lo novamente não duplica registros.
+   > **Credenciais do usuário admin de teste:** `admin@digitalstore.com` / `Admin@123`
+
+5. Inicie o servidor:
    ```bash
    npm start
    ```
@@ -86,3 +93,8 @@ Os testes também são executados automaticamente em nuvem via **GitHub Actions*
 - `POST /v1/product` — Cadastra um produto completo *(requer token JWT)*
 - `PUT /v1/product/:id` — Atualiza um produto e gerencia imagens/opções (`deleted: true`) *(requer token JWT)*
 - `DELETE /v1/product/:id` — Remove um produto *(requer token JWT)*
+
+## Front-end
+
+Esta API integra-se com o projeto front-end da Digital Store, disponível no repositório:
+[https://github.com/devarthurlima/digital-colege](https://github.com/devarthurlima/digital-colege)

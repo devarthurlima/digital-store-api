@@ -1,5 +1,6 @@
 require("dotenv").config();
 const bcrypt = require("bcrypt");
+const { Op } = require("sequelize");
 const sequelize = require("../config/database");
 const {
   User,
@@ -39,11 +40,11 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=K-Swiss+V8",
+        path: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
       },
       {
         enabled: true,
-        path: "https://placehold.co/600x600/E2E3FF/1F1F1F.png?text=K-Swiss+V8+Lateral",
+        path: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -77,7 +78,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Runner+Air+Pro",
+        path: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -111,7 +112,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Street+Classic+Low",
+        path: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -145,7 +146,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Camiseta+Oversized",
+        path: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -179,7 +180,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Camiseta+Dry+Fit",
+        path: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -213,7 +214,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Bone+Drip+Classic",
+        path: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -240,7 +241,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Headphone+Studio+ANC",
+        path: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -267,7 +268,7 @@ const PRODUCTS = [
     images: [
       {
         enabled: true,
-        path: "https://placehold.co/600x600/F5F5F5/1F1F1F.png?text=Calca+Jogger+Flex",
+        path: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
       },
     ],
     options: [
@@ -326,6 +327,7 @@ async function seed() {
 
       let productsCreated = 0;
       let imagesCreated = 0;
+      let imagesRemoved = 0;
       let optionsCreated = 0;
 
       for (const prodData of PRODUCTS) {
@@ -342,6 +344,15 @@ async function seed() {
           .map((slug) => categoryMap.get(slug))
           .filter(Boolean);
         await product.setCategories(linkedCategories, { transaction });
+
+        const expectedImagePaths = images.map((img) => img.path);
+        imagesRemoved += await ProductImage.destroy({
+          where: {
+            product_id: product.id,
+            path: { [Op.notIn]: expectedImagePaths },
+          },
+          transaction,
+        });
 
         for (const img of images) {
           const [, imgCreated] = await ProductImage.findOrCreate({
@@ -392,7 +403,7 @@ async function seed() {
         `- Produtos: ${productsCreated} criados (${PRODUCTS.length} no catálogo seed)`,
       );
       console.log(
-        `- Imagens: ${imagesCreated} criadas | Opções: ${optionsCreated} criadas`,
+        `- Imagens: ${imagesCreated} criadas, ${imagesRemoved} obsoletas removidas | Opções: ${optionsCreated} criadas`,
       );
     } catch (error) {
       await transaction.rollback();

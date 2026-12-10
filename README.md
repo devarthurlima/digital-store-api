@@ -19,7 +19,7 @@ API RESTful desenvolvida em Node.js com Express, Sequelize e MySQL para gerencia
 
 1. Clone o repositório:
    ```bash
-   git clone [https://github.com/devarthurlima/digital-store-api.git](https://github.com/devarthurlima/digital-store-api.git)
+   git clone https://github.com/devarthurlima/digital-store-api.git
    cd digital-store-api
    ```
 

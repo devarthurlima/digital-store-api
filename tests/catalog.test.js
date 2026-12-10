@@ -1,13 +1,16 @@
+const fs = require('fs');
+const path = require('path');
 const request = require('supertest');
 const app = require('../src/app');
 const sequelize = require('../src/config/database');
-const { User, Category, Product } = require('../src/models');
+const { User, Category, Product, ProductImage } = require('../src/models');
 
 describe('Módulos de Categorias e Produtos', () => {
   let authToken;
   let userId;
   let categoryId;
   let productId;
+  const uploadedFiles = [];
 
   const validBase64Png =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -41,6 +44,11 @@ describe('Módulos de Categorias e Produtos', () => {
   });
 
   afterAll(async () => {
+    for (const filePath of uploadedFiles) {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
     if (productId) await Product.destroy({ where: { id: productId } });
     if (categoryId) await Category.destroy({ where: { id: categoryId } });
     if (userId) await User.destroy({ where: { id: userId } });
@@ -103,6 +111,15 @@ describe('Módulos de Categorias e Produtos', () => {
     expect(res.status).toBe(201);
     expect(res.body).toHaveProperty('id');
     productId = res.body.id;
+
+    const images = await ProductImage.findAll({ where: { product_id: productId } });
+    for (const img of images) {
+      if (img.path && img.path.startsWith('/uploads/')) {
+        uploadedFiles.push(
+          path.resolve(__dirname, '..', 'public', img.path.replace(/^\//, ''))
+        );
+      }
+    }
   });
 
   it('Deve filtrar produtos por texto e categoria (GET /v1/product/search)', async () => {

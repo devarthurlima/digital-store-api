@@ -54,12 +54,12 @@ async function generateToken(req, res) {
 
     const user = await User.findOne({ where: { email } });
     if (!user) {
-      return res.status(400).json({ error: "Credenciais inválidas" });
+      return res.status(401).json({ error: "Credenciais inválidas" });
     }
 
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
-      return res.status(400).json({ error: "Credenciais inválidas" });
+      return res.status(401).json({ error: "Credenciais inválidas" });
     }
 
     const token = jwt.sign(
@@ -68,7 +68,15 @@ async function generateToken(req, res) {
       { expiresIn: "24h" },
     );
 
-    return res.status(200).json({ token });
+    return res.status(200).json({
+      token,
+      user: {
+        id: user.id,
+        firstname: user.firstname,
+        surname: user.surname,
+        email: user.email,
+      },
+    });
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }

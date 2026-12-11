@@ -1,5 +1,7 @@
 # Digital Store API
 
+[![CI - Testes Automatizados](https://github.com/devarthurlima/digital-store-api/actions/workflows/ci.yml/badge.svg)](https://github.com/devarthurlima/digital-store-api/actions/workflows/ci.yml)
+
 API RESTful desenvolvida em Node.js com Express, Sequelize e MySQL para gerenciamento de usuários, autenticação JWT, categorias e catálogo de produtos.
 
 ## Tecnologias Utilizadas
@@ -75,7 +77,7 @@ Os testes também são executados automaticamente em nuvem via **GitHub Actions*
 
 ### Usuários e Autenticação
 - `POST /v1/user` — Cadastra um novo usuário
-- `POST /v1/user/token` — Autentica e retorna o token JWT
+- `POST /v1/user/token` — Autentica e retorna o token JWT + dados básicos do usuário (`id`, `firstname`, `surname`, `email`)
 - `GET /v1/user/:id` — Retorna os dados de um usuário por ID
 - `PUT /v1/user/:id` — Atualiza os dados do usuário *(requer token JWT)*
 - `DELETE /v1/user/:id` — Remove um usuário *(requer token JWT)*
@@ -88,11 +90,50 @@ Os testes também são executados automaticamente em nuvem via **GitHub Actions*
 - `DELETE /v1/category/:id` — Remove uma categoria *(requer token JWT)*
 
 ### Produtos
-- `GET /v1/product/search` — Busca produtos com filtros (`limit`, `page`, `match`, `category_ids`, `price-range`, `option[id]`)
+- `GET /v1/product/search` — Busca produtos com filtros (`limit`, `page`, `match`, `category_ids`, `price-range`, `option[id]`) e ordenação (`sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`, `newest`)
 - `GET /v1/product/:id` — Retorna os detalhes completos de um produto (categorias, imagens e opções)
 - `POST /v1/product` — Cadastra um produto completo *(requer token JWT)*
 - `PUT /v1/product/:id` — Atualiza um produto e gerencia imagens/opções (`deleted: true`) *(requer token JWT)*
 - `DELETE /v1/product/:id` — Remove um produto *(requer token JWT)*
+
+### Exemplo de Resposta (`GET /v1/product/search?limit=1&sort=price_asc`)
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "enabled": true,
+      "name": "K-Swiss V8 - Masculino",
+      "slug": "k-swiss-v8-masculino",
+      "stock": 25,
+      "description": "Tênis casual esportivo com amortecimento reforçado e cabedal respirável para uso diário.",
+      "price": 399.9,
+      "price_with_discount": 299.9,
+      "category_ids": [1],
+      "images": [
+        {
+          "id": 1,
+          "content": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80"
+        }
+      ],
+      "options": [
+        {
+          "id": 1,
+          "title": "Tamanho",
+          "shape": "square",
+          "radius": 4,
+          "type": "text",
+          "values": ["39", "40", "41", "42", "43"]
+        }
+      ]
+    }
+  ],
+  "total": 8,
+  "limit": 1,
+  "page": 1
+}
+```
 
 ## Front-end
 

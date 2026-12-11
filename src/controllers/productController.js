@@ -12,6 +12,8 @@ async function search(req, res) {
       category_ids,
       "price-range": priceRange,
       option,
+      sort,
+      order,
     } = req.query;
 
     const parsedLimit = parseInt(limit, 10);
@@ -101,6 +103,18 @@ async function search(req, res) {
         includeOptions,
       ],
     };
+
+    const sortParam = sort || order;
+    const sortMap = {
+      price_asc: [["price", "ASC"]],
+      price_desc: [["price", "DESC"]],
+      name_asc: [["name", "ASC"]],
+      name_desc: [["name", "DESC"]],
+      newest: [["id", "DESC"]],
+    };
+    if (sortParam && sortMap[sortParam]) {
+      queryOptions.order = sortMap[sortParam];
+    }
 
     if (parsedLimit !== -1) {
       queryOptions.limit = parsedLimit;

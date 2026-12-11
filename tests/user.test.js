@@ -43,6 +43,9 @@ describe('Módulo de Usuários e Autenticação', () => {
     if (res.status !== 200) console.log('Erro POST /v1/user/token:', res.body);
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('token');
+    expect(res.body).toHaveProperty('user');
+    expect(res.body.user.email).toBe(userEmail);
+    expect(res.body.user).not.toHaveProperty('password');
     authToken = res.body.token;
   });
 
@@ -51,6 +54,7 @@ describe('Módulo de Usuários e Autenticação', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.email).toBe(userEmail);
+    expect(res.body).not.toHaveProperty('password');
   });
 
   it('Deve atualizar o usuário autenticado (PUT /v1/user/:id)', async () => {
@@ -75,7 +79,7 @@ describe('Módulo de Usuários e Autenticação', () => {
         email: userEmail
       });
 
-    expect([400, 401]).toContain(res.status);
+    expect(res.status).toBe(401);
   });
 
   it('Deve remover o usuário autenticado (DELETE /v1/user/:id)', async () => {

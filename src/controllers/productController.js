@@ -12,6 +12,7 @@ async function search(req, res) {
       category_ids,
       "price-range": priceRange,
       option,
+      gender,
       sort,
       order,
     } = req.query;
@@ -35,6 +36,10 @@ async function search(req, res) {
       if (!isNaN(minPrice) && !isNaN(maxPrice)) {
         whereProduct.price = { [Op.between]: [minPrice, maxPrice] };
       }
+    }
+
+    if (gender) {
+      whereProduct.gender = gender;
     }
 
     const includeCategories = {
@@ -129,6 +134,7 @@ async function search(req, res) {
       enabled: product.enabled,
       name: product.name,
       slug: product.slug,
+      gender: product.gender,
       stock: product.stock,
       description: product.description,
       price: product.price,
@@ -164,6 +170,7 @@ async function create(req, res) {
     enabled = false,
     name,
     slug,
+    gender = "Unisex",
     stock = 0,
     description,
     price,
@@ -202,6 +209,7 @@ async function create(req, res) {
         enabled: Boolean(enabled),
         name,
         slug,
+        gender,
         stock: parseInt(stock, 10) || 0,
         description,
         price: parseFloat(price),
@@ -295,6 +303,7 @@ async function getById(req, res) {
       enabled: product.enabled,
       name: product.name,
       slug: product.slug,
+      gender: product.gender,
       stock: product.stock,
       description: product.description,
       price: product.price,
@@ -329,6 +338,7 @@ async function update(req, res) {
       enabled,
       name,
       slug,
+      gender,
       stock,
       description,
       price,
@@ -348,6 +358,7 @@ async function update(req, res) {
     if (enabled !== undefined) updateFields.enabled = Boolean(enabled);
     if (name) updateFields.name = name;
     if (slug) updateFields.slug = slug;
+    if (gender !== undefined) updateFields.gender = gender;
     if (stock !== undefined) updateFields.stock = parseInt(stock, 10) || 0;
     if (description !== undefined) updateFields.description = description;
     if (price !== undefined) updateFields.price = parseFloat(price);

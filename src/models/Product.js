@@ -29,6 +29,11 @@ Product.init(
       defaultValue: false,
       allowNull: true,
     },
+    gender: {
+      type: DataTypes.ENUM("Masculino", "Feminino", "Unisex"),
+      defaultValue: "Unisex",
+      allowNull: true,
+    },
     stock: {
       type: DataTypes.INTEGER,
       defaultValue: 0,

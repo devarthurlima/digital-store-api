@@ -1,6 +1,6 @@
 require("dotenv").config();
 const bcrypt = require("bcrypt");
-const { Op } = require("sequelize");
+const { DataTypes, Op } = require("sequelize");
 const sequelize = require("../config/database");
 const {
   User,
@@ -71,6 +71,7 @@ const PRODUCTS = [
     name: "Nike Free Run - Masculino",
     slug: "nike-free-run-masculino",
     use_in_menu: true,
+    gender: "Masculino",
     stock: 25,
     description:
       "Tênis de corrida leve com cabedal em malha respirável e amortecimento responsivo para treinos diários.",
@@ -100,6 +101,7 @@ const PRODUCTS = [
     name: "Nike Air Force Shadow - Feminino",
     slug: "nike-air-force-shadow-feminino",
     use_in_menu: true,
+    gender: "Feminino",
     stock: 22,
     description:
       "Visual contemporâneo em tons pastel com entressola elevada e máximo conforto para o dia a dia.",
@@ -129,6 +131,7 @@ const PRODUCTS = [
     name: "Nike Air Force React - Casual",
     slug: "nike-air-force-react-casual",
     use_in_menu: true,
+    gender: "Masculino",
     stock: 28,
     description:
       "Silhueta icônica em branco com detalhes contrastantes e tecnologia React de alta absorção de impacto.",
@@ -158,6 +161,7 @@ const PRODUCTS = [
     name: "Vans Old Skool - Street",
     slug: "vans-old-skool-street",
     use_in_menu: true,
+    gender: "Unisex",
     stock: 30,
     description:
       "Clássico do streetwear em camurça e lona resistente com solado vulcanizado de alta aderência.",
@@ -187,6 +191,7 @@ const PRODUCTS = [
     name: "Nike Air Max 90 - Sport",
     slug: "nike-air-max-90-sport",
     use_in_menu: true,
+    gender: "Masculino",
     stock: 18,
     description:
       "Unidade de ar visível no calcanhar e design marcante para performance esportiva e uso urbano.",
@@ -216,6 +221,7 @@ const PRODUCTS = [
     name: "Nike Air Max 1 - Runner",
     slug: "nike-air-max-1-runner",
     use_in_menu: true,
+    gender: "Feminino",
     stock: 20,
     description:
       "Combinação leve de tela perfurada e recortes em laranja vibrante para caminhadas e corridas leves.",
@@ -245,6 +251,7 @@ const PRODUCTS = [
     name: "Puma Smash Classic White",
     slug: "puma-smash-classic-white",
     use_in_menu: false,
+    gender: "Unisex",
     stock: 35,
     description:
       "Modelo minimalista em branco com perfurações laterais, palmilha macia e versatilidade total.",
@@ -274,6 +281,7 @@ const PRODUCTS = [
     name: "Nike Air Force Utility - Caramelo",
     slug: "nike-air-force-utility-caramelo",
     use_in_menu: false,
+    gender: "Masculino",
     stock: 15,
     description:
       "Acabamento em nobuck caramelo e tecido reforçado, ideal para compor looks urbanos robustos.",
@@ -303,6 +311,7 @@ const PRODUCTS = [
     name: "Camisa Drop Supreme",
     slug: "camisa-drop-supreme",
     use_in_menu: true,
+    gender: "Unisex",
     stock: 40,
     description:
       "Camiseta streetwear em algodão encorpado com modelagem reta, gola reforçada e caimento confortável.",
@@ -337,6 +346,7 @@ const PRODUCTS = [
     name: "Calça Jogger Urban",
     slug: "calca-jogger-urban",
     use_in_menu: true,
+    gender: "Unisex",
     stock: 26,
     description:
       "Calça jeans/urban de corte reto com tecido resistente e conforto ideal para o dia a dia.",
@@ -371,6 +381,7 @@ const PRODUCTS = [
     name: "Boné Street Classic",
     slug: "bone-street-classic",
     use_in_menu: true,
+    gender: "Unisex",
     stock: 50,
     description:
       "Boné trucker estruturado com aba curva, painel traseiro respirável e fecho ajustável.",
@@ -405,6 +416,7 @@ const PRODUCTS = [
     name: "Headphone Beats Bass",
     slug: "headphone-beats-bass",
     use_in_menu: true,
+    gender: "Unisex",
     stock: 16,
     description:
       "Headphone over-ear com graves potentes, isolamento acústico e bateria de longa duração.",
@@ -440,6 +452,16 @@ async function seed() {
   try {
     await sequelize.authenticate();
     await sequelize.sync();
+
+    const queryInterface = sequelize.getQueryInterface();
+    const productsTable = await queryInterface.describeTable("products");
+    if (!productsTable.gender) {
+      await queryInterface.addColumn("products", "gender", {
+        type: DataTypes.ENUM("Masculino", "Feminino", "Unisex"),
+        defaultValue: "Unisex",
+        allowNull: true,
+      });
+    }
 
     const transaction = await sequelize.transaction();
 

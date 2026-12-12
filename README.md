@@ -90,13 +90,13 @@ Os testes também são executados automaticamente em nuvem via **GitHub Actions*
 - `DELETE /v1/category/:id` — Remove uma categoria *(requer token JWT)*
 
 ### Produtos
-- `GET /v1/product/search` — Busca produtos com filtros (`limit`, `page`, `match`, `category_ids`, `price-range`, `option[id]`) e ordenação (`sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`, `newest`)
+- `GET /v1/product/search` — Busca produtos com filtros (`limit`, `page`, `match`, `category_ids`, `price-range`, `gender`, `option[id]`) e ordenação (`sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`, `newest`)
 - `GET /v1/product/:id` — Retorna os detalhes completos de um produto (categorias, imagens e opções)
 - `POST /v1/product` — Cadastra um produto completo *(requer token JWT)*
 - `PUT /v1/product/:id` — Atualiza um produto e gerencia imagens/opções (`deleted: true`) *(requer token JWT)*
 - `DELETE /v1/product/:id` — Remove um produto *(requer token JWT)*
 
-### Exemplo de Resposta (`GET /v1/product/search?limit=1&sort=price_asc`)
+### Exemplo de Resposta (`GET /v1/product/search?limit=1`)
 
 ```json
 {
@@ -104,17 +104,18 @@ Os testes também são executados automaticamente em nuvem via **GitHub Actions*
     {
       "id": 1,
       "enabled": true,
-      "name": "K-Swiss V8 - Masculino",
-      "slug": "k-swiss-v8-masculino",
+      "name": "Nike Free Run - Masculino",
+      "slug": "nike-free-run-masculino",
+      "gender": "Masculino",
       "stock": 25,
-      "description": "Tênis casual esportivo com amortecimento reforçado e cabedal respirável para uso diário.",
-      "price": 399.9,
-      "price_with_discount": 299.9,
+      "description": "Tênis de corrida leve com cabedal em malha respirável e amortecimento responsivo para treinos diários.",
+      "price": 299.9,
+      "price_with_discount": 219.9,
       "category_ids": [1],
       "images": [
         {
           "id": 1,
-          "content": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80"
+          "content": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=85&auto=format&fit=crop"
         }
       ],
       "options": [
@@ -125,11 +126,19 @@ Os testes também são executados automaticamente em nuvem via **GitHub Actions*
           "radius": 4,
           "type": "text",
           "values": ["39", "40", "41", "42", "43"]
+        },
+        {
+          "id": 2,
+          "title": "Cor",
+          "shape": "circle",
+          "radius": 0,
+          "type": "color",
+          "values": ["#D62828", "#1F1F1F", "#FFFFFF"]
         }
       ]
     }
   ],
-  "total": 8,
+  "total": 12,
   "limit": 1,
   "page": 1
 }

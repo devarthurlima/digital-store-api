@@ -1,23 +1,35 @@
 const { Category } = require("../models");
 
+const ALLOWED_FIELDS = ["id", "name", "slug", "use_in_menu"];
+
 async function search(req, res) {
   try {
     const { limit = 12, page = 1, fields, use_in_menu } = req.query;
 
-    const parsedLimit = parseInt(limit, 10);
-    const parsedPage = parseInt(page, 10);
+    const rawLimit = parseInt(limit, 10);
+    const parsedLimit =
+      rawLimit === -1
+        ? -1
+        : Number.isInteger(rawLimit) && rawLimit > 0
+          ? rawLimit
+          : 12;
+    const rawPage = parseInt(page, 10);
+    const parsedPage = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
     const where = {};
     if (use_in_menu !== undefined) {
       where.use_in_menu = use_in_menu === "true";
     }
 
-    let attributes = ["id", "name", "slug", "use_in_menu"];
+    let attributes = [...ALLOWED_FIELDS];
     if (fields) {
-      attributes = fields
+      const requestedFields = String(fields)
         .split(",")
         .map((f) => f.trim())
-        .filter(Boolean);
+        .filter((f) => ALLOWED_FIELDS.includes(f));
+      if (requestedFields.length > 0) {
+        attributes = requestedFields;
+      }
     }
 
     const queryOptions = {

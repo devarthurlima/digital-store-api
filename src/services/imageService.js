@@ -31,6 +31,20 @@ function saveBase64Image(content, type = "image/jpeg") {
   return `/uploads/${fileName}`;
 }
 
+function deleteUploadedFile(fileUrl) {
+  if (!fileUrl || typeof fileUrl !== "string" || !fileUrl.startsWith("/uploads/")) {
+    return;
+  }
+
+  const fileName = path.basename(fileUrl);
+  const filePath = path.join(UPLOADS_DIR, fileName);
+
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+}
+
 module.exports = {
   saveBase64Image,
+  deleteUploadedFile,
 };

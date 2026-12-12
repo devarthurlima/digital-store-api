@@ -12,7 +12,7 @@ async function startServer() {
       "Conexão com o banco de dados MySQL estabelecida com sucesso.",
     );
 
-    await sequelize.sync({ alter: true });
+    await sequelize.sync();
     console.log("Tabelas sincronizadas no MySQL.");
 
     app.listen(PORT, () => {

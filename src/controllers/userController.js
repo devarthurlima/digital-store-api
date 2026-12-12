@@ -2,6 +2,16 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { User } = require("../models");
 
+function handleControllerError(res, error) {
+  if (
+    error.name === "SequelizeValidationError" ||
+    error.name === "SequelizeUniqueConstraintError"
+  ) {
+    return res.status(400).json({ error: error.message });
+  }
+  return res.status(500).json({ error: "Erro interno do servidor" });
+}
+
 async function register(req, res) {
   try {
     const { firstname, surname, email, password, confirmPassword } = req.body;
@@ -40,7 +50,7 @@ async function register(req, res) {
       email: user.email,
     });
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return handleControllerError(res, error);
   }
 }
 
@@ -78,7 +88,7 @@ async function generateToken(req, res) {
       },
     });
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return handleControllerError(res, error);
   }
 }
 
@@ -96,7 +106,7 @@ async function getById(req, res) {
 
     return res.status(200).json(user);
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return handleControllerError(res, error);
   }
 }
 
@@ -104,6 +114,12 @@ async function update(req, res) {
   try {
     const { id } = req.params;
     const { firstname, surname, email } = req.body;
+
+    if (!req.user || Number(req.user.id) !== Number(id)) {
+      return res.status(403).json({
+        error: "Acesso negado: você só pode alterar o próprio perfil",
+      });
+    }
 
     if (!firstname || !surname || !email) {
       return res.status(400).json({ error: "Dados incompletos" });
@@ -117,13 +133,19 @@ async function update(req, res) {
     await user.update({ firstname, surname, email });
     return res.status(204).send();
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return handleControllerError(res, error);
   }
 }
 
 async function remove(req, res) {
   try {
     const { id } = req.params;
+
+    if (!req.user || Number(req.user.id) !== Number(id)) {
+      return res.status(403).json({
+        error: "Acesso negado: você só pode excluir o próprio perfil",
+      });
+    }
 
     const user = await User.findByPk(id);
     if (!user) {
@@ -133,7 +155,7 @@ async function remove(req, res) {
     await user.destroy();
     return res.status(204).send();
   } catch (error) {
-    return res.status(400).json({ error: error.message });
+    return handleControllerError(res, error);
   }
 }
 

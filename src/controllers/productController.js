@@ -1,7 +1,10 @@
 const { Op } = require("sequelize");
 const sequelize = require("../config/database");
 const { Product, ProductImage, ProductOption, Category } = require("../models");
-const { saveBase64Image } = require("../services/imageService");
+const {
+  saveBase64Image,
+  deleteUploadedFile,
+} = require("../services/imageService");
 
 async function search(req, res) {
   try {
@@ -17,8 +20,15 @@ async function search(req, res) {
       order,
     } = req.query;
 
-    const parsedLimit = parseInt(limit, 10);
-    const parsedPage = parseInt(page, 10);
+    const rawLimit = parseInt(limit, 10);
+    const parsedLimit =
+      rawLimit === -1
+        ? -1
+        : Number.isInteger(rawLimit) && rawLimit > 0
+          ? rawLimit
+          : 12;
+    const rawPage = parseInt(page, 10);
+    const parsedPage = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
 
     const whereProduct = {};
 
@@ -70,6 +80,9 @@ async function search(req, res) {
 
       for (const [optionId, optionValues] of Object.entries(option)) {
         const parsedOptionId = parseInt(optionId, 10);
+        if (!Number.isInteger(parsedOptionId) || parsedOptionId <= 0) {
+          continue;
+        }
         const valuesList = String(optionValues)
           .split(",")
           .map((v) => v.trim())
@@ -201,7 +214,26 @@ async function create(req, res) {
     });
   }
 
+  const parsedPrice = parseFloat(price);
+  const parsedDiscountPrice = parseFloat(price_with_discount);
+  if (Number.isNaN(parsedPrice) || Number.isNaN(parsedDiscountPrice)) {
+    return res.status(400).json({
+      error: "Os campos price e price_with_discount devem ser números válidos",
+    });
+  }
+
+  if (
+    images.some(
+      (img) => !img || typeof img.content !== "string" || !img.content.trim(),
+    )
+  ) {
+    return res.status(400).json({
+      error: "Todas as imagens devem possuir o campo content válido",
+    });
+  }
+
   const transaction = await sequelize.transaction();
+  const savedImagePaths = [];
 
   try {
     const product = await Product.create(
@@ -212,8 +244,8 @@ async function create(req, res) {
         gender,
         stock: parseInt(stock, 10) || 0,
         description,
-        price: parseFloat(price),
-        price_with_discount: parseFloat(price_with_discount),
+        price: parsedPrice,
+        price_with_discount: parsedDiscountPrice,
       },
       { transaction },
     );
@@ -225,6 +257,7 @@ async function create(req, res) {
     if (images.length > 0) {
       const imageRecords = images.map((img) => {
         const savedPath = saveBase64Image(img.content, img.type);
+        savedImagePaths.push(savedPath);
         return {
           product_id: product.id,
           enabled: true,
@@ -265,6 +298,9 @@ async function create(req, res) {
       .json({ id: product.id, message: "Produto criado com sucesso" });
   } catch (error) {
     await transaction.rollback();
+    for (const savedPath of savedImagePaths) {
+      deleteUploadedFile(savedPath);
+    }
     return res.status(400).json({ error: error.message });
   }
 }
@@ -331,6 +367,7 @@ async function getById(req, res) {
 
 async function update(req, res) {
   const transaction = await sequelize.transaction();
+  const savedImagePaths = [];
 
   try {
     const { id } = req.params;
@@ -361,9 +398,26 @@ async function update(req, res) {
     if (gender !== undefined) updateFields.gender = gender;
     if (stock !== undefined) updateFields.stock = parseInt(stock, 10) || 0;
     if (description !== undefined) updateFields.description = description;
-    if (price !== undefined) updateFields.price = parseFloat(price);
-    if (price_with_discount !== undefined)
-      updateFields.price_with_discount = parseFloat(price_with_discount);
+    if (price !== undefined) {
+      const parsedPrice = parseFloat(price);
+      if (Number.isNaN(parsedPrice)) {
+        await transaction.rollback();
+        return res
+          .status(400)
+          .json({ error: "O campo price deve ser um número válido" });
+      }
+      updateFields.price = parsedPrice;
+    }
+    if (price_with_discount !== undefined) {
+      const parsedDiscountPrice = parseFloat(price_with_discount);
+      if (Number.isNaN(parsedDiscountPrice)) {
+        await transaction.rollback();
+        return res.status(400).json({
+          error: "O campo price_with_discount deve ser um número válido",
+        });
+      }
+      updateFields.price_with_discount = parsedDiscountPrice;
+    }
 
     await product.update(updateFields, { transaction });
 
@@ -384,13 +438,16 @@ async function update(req, res) {
             transaction,
           });
           if (imgRecord) {
-            const newPath = img.content
-              ? saveBase64Image(img.content, img.type)
-              : imgRecord.path;
+            let newPath = imgRecord.path;
+            if (typeof img.content === "string" && img.content.trim()) {
+              newPath = saveBase64Image(img.content, img.type);
+              savedImagePaths.push(newPath);
+            }
             await imgRecord.update({ path: newPath }, { transaction });
           }
-        } else if (img.content) {
+        } else if (typeof img.content === "string" && img.content.trim()) {
           const savedPath = saveBase64Image(img.content, img.type);
+          savedImagePaths.push(savedPath);
           await ProductImage.create(
             {
               product_id: product.id,
@@ -469,6 +526,9 @@ async function update(req, res) {
     return res.status(204).send();
   } catch (error) {
     await transaction.rollback();
+    for (const savedPath of savedImagePaths) {
+      deleteUploadedFile(savedPath);
+    }
     return res.status(400).json({ error: error.message });
   }
 }
